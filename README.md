@@ -10,18 +10,35 @@
 
 [<img src="https://img.shields.io/static/v1?label=&message=Pandas&color=brightgreen" />](https://github.com/topics/pandas) [<img src="https://img.shields.io/static/v1?label=&message=Python&color=important" />](https://github.com/topics/python)
 
+- [What does pandas.read_html() do?](#what-does-pandasread_html-do)
 - [Getting Started](#getting-started)
 - [Cleanup and processing of HTML table data](#cleanup-and-processing-of-html-table-data)
 - [Invalid and imperfect HTML](#invalid-and-imperfect-html)
 - [Extracting HTML tables from files](#extracting-html-tables-from-files)
 - [Extracting HTML tables from URLs](#extracting-html-tables-from-urls)
 - [Analyzing and visualizing scraped data](#analyzing-and-visualizing-scraped-data)
+- [Practical use cases](#practical-use-cases)
+- [Why choose Oxylabs?](#why-choose-oxylabs)
+- [FAQ](#faq)
+- [Learn more](#learn-more)
+- [Contacts](#contacts)
 
 [Pandas](https://pandas.pydata.org/) is one of the most popular Python libraries for data analysis. This library has many useful functions. One of such functions is pandas `read_html`. It can convert HTML tables into pandas DataFrame efficiently. 
 
 This tutorial will show you how useful pandas `read_html` can be, especially when combined with other helpful functions.
 
 For a detailed explanation, see our [blog post](https://oxylabs.io/blog/pandas-read-html-tables?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877).
+
+## What does pandas.read_html() do?
+
+`pandas.read_html()` searches a page for `<table>` elements and returns **a list of DataFrames**,
+one per table it finds — not a single frame. That detail is the source of most first-time
+confusion: the call succeeds, and what comes back still needs indexing.
+
+Under the hood pandas hands the markup to lxml, html5lib or BeautifulSoup, which is why malformed
+HTML often still parses. What it does not do is run JavaScript or send custom headers, so a table
+drawn in the browser after load will not be there. This guide covers reading tables from both URLs
+and files with pandas, selecting the one you want, cleaning it, and plotting the result.
 
 ## Getting Started
 
@@ -282,3 +299,58 @@ top_df.plot.barh(x='Author',y='BookCount',figsize=(12,5))
 ![Authors with three or more books in Top 100 list](https://images.prismic.io/oxylabs-sm/NjRhOWRjMzctNjczOS00ZjlkLWJkOTAtODI0MGUyYWQxOWE4_image8_author_chart.png?auto=compress,format&rect=0,0,1390,532&w=1390&h=532&fm=webp&q=75)
 
 If you wish to find out more about How to Read HTML Tables with Pandas, see our [blog post](https://oxylabs.io/blog/pandas-read-html-tables?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877).
+
+## Practical use cases
+
+| Use case | What it shows |
+| --- | --- |
+| Reading tables from a URL | `pandas.read_html()` pointed at a page, returning a list of frames |
+| Reading tables from a file | The same call against saved HTML on disk |
+| Picking the right table | Indexing the returned list, and `match=` to select by content |
+| Cleaning the result | Fixing headers, dropping junk columns and coercing dtypes |
+| Imperfect HTML | What happens with malformed markup, and how to get a frame out of it anyway |
+| Analysis and plotting | Taking the cleaned frame through to a chart |
+
+## Why choose Oxylabs?
+
+- **Access handled for you:** JavaScript rendering, proxy rotation and traffic challenges are the service's problem, not your code's.
+- **Built for scale:** the same infrastructure behind millions of daily requests, with a 195+ country proxy pool underneath.
+- **Output you can use:** Markdown, HTML, structured JSON or a screenshot, chosen per request.
+- **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877).
+- **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.
+
+To evaluate our products before purchasing, you may request a free trial by submitting an inquiry. Free trials are subject to approval and involve no upfront commitment.
+
+## FAQ
+
+### Why does `read_html()` return a list?
+
+Because a page can hold many tables. Index it (`tables[0]`) or narrow the search with `match="some text"` to select by content rather than position.
+
+### Why do I get `ValueError: No tables found`?
+
+Either the page has no `<table>` element, or the table is built by JavaScript after the HTML loads. Check the page source rather than the browser's inspector — the inspector shows the rendered DOM, which is not what pandas receives.
+
+### Which parser should I install?
+
+`lxml` is the fastest and is tried first. `html5lib` with `beautifulsoup4` is more forgiving of broken markup. Installing both lets pandas fall back when the first one fails.
+
+### How do I fix the header row?
+
+Pass `header=0` when the first row is the header, or rename the columns after the fact. The [Cleanup and processing of HTML table data](#cleanup-and-processing-of-html-table-data) section works through a real example.
+
+### Can `read_html()` fetch pages that need rendering or headers?
+
+Not on its own — it performs a plain request with no control over headers. Fetch the page separately and pass the HTML string to `read_html()`, or use [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877) to render the page and return finished HTML that pandas can parse.
+
+## Learn more
+
+- [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877) — managed fetching, rendering and parsing, and its [documentation](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877)
+- [How to read HTML tables with pandas](https://oxylabs.io/blog/pandas-read-html-tables?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877) — the full write-up
+- [Python web scraping](https://oxylabs.io/blog/python-web-scraping?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877)
+- [Pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877)
+- [Web scraping tutorials](https://github.com/oxylabs/web-scraping-tutorials) — the full index of Oxylabs tutorial repositories
+
+## Contacts
+
+If you have questions or need support, reach out at [support@oxylabs.io](mailto:support@oxylabs.io), through live chat on the [Oxylabs Dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=pandas-read-html-tables&groupid=877), or join our [Discord community](https://discord.gg/Pds3gBmKMH). You can also watch on [YouTube](https://www.youtube.com/@oxylabs) and follow Oxylabs on [GitHub](https://github.com/oxylabs). For enterprise inquiries, contact your dedicated account manager.
